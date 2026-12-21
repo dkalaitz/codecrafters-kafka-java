@@ -23,14 +23,15 @@ public class Main {
             int bytesRead;
 
             while ((bytesRead = inputStream.read(buffer)) != -1) {
+                byte[] request =  Arrays.copyOf(buffer, bytesRead);
+                ParsedRequest parsedRequest = RequestManager.parseRawRequest(request);
+
                 KafkaMessage kafkaMessage = new KafkaMessage();
                 Header header = new Header();
-                byte[] correlationId = {0x00, 0x00, 0x00, 0x07};
-                byte[] messageSize = {0x00, 0x00, 0x00, 0x00};
+                header.setCorrelationId(parsedRequest.getCorrelationId());
 
-                header.setCorrelationId(correlationId);
                 kafkaMessage.setHeader(header);
-                kafkaMessage.setMessageSize(messageSize);
+                kafkaMessage.setMessageSize(parsedRequest.getMessageSize());
                 clientSocket.getOutputStream().write(kafkaMessage.toBytes());
             }
 
